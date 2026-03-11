@@ -1,12 +1,38 @@
 import fastify from "fastify";
 import "dotenv/config";
+import {
+  serializerCompiler,
+  validatorCompiler,
+  ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import { z } from "zod/v4";
 
 const app = fastify({
   logger: true,
 });
 
-app.get("/", async function handler() {
-  return { hello: "world" };
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
+
+// app.get("/", async function handler() {
+//   return { hello: "world" };
+// });
+
+app.withTypeProvider<ZodTypeProvider>().route({
+  method: "GET",
+  url: "/",
+  schema: {
+    description: "Relou",
+    tags: ["tagRelou"],
+    response: {
+      200: z.object({ message: z.string() }),
+    },
+  },
+  handler: () => {
+    return {
+      message: "rellou mundo",
+    };
+  },
 });
 
 try {
